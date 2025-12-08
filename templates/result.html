@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block body_class %}result-page {{ color_class }}{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center;">
+    <h1>Assessment Result</h1>
+
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 3rem; margin: 10px 0;">{{ score }}</h2>
+        <h3 style="text-transform: uppercase; letter-spacing: 2px;">{{ category }}</h3>
+        <p>{{ message }}</p>
+    </div>
+
+    {% if tips %}
+    <div class="tips-section">
+        <h2>Personalized Tips</h2>
+        {% for tip_group in tips %}
+        <div class="tip-card">
+            <h3>{{ tip_group.title }}</h3>
+            <ul>
+                {% for item in tip_group.tip_list %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 30px;">
+        <a href="/" class="btn btn-primary"
+            style="text-decoration: none; display: inline-block; width: auto; padding: 15px 30px;">Take Quiz Again</a>
+    </div>
+</div>
+{% endblock %}
