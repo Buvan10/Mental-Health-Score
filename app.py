@@ -9,7 +9,7 @@ def index():
         name = request.form.get('name')
         age = request.form.get('age')
         gender = request.form.get('gender')
-        # Pass details to the quiz page via query parameters or simple args
+        # Pass details to the quiz page via query parameters
         return redirect(url_for('quiz', name=name, age=age, gender=gender))
     return render_template('index.html')
 
@@ -34,7 +34,19 @@ def result():
         q4 = int(request.form.get('q4'))
         q5 = int(request.form.get('q5'))
         q6 = int(request.form.get('q6'))
-        q7 = int(request.form.get('q7'))
+        
+        # Q7 is now a string identifier (normal, underweight, overweight, obese)
+        q7_str = request.form.get('q7')
+        
+        # Map Q7 string to score
+        q7_score_map = {
+            'normal': 0,
+            'underweight': 1,
+            'overweight': 1,
+            'obese': 2
+        }
+        q7 = q7_score_map.get(q7_str, 0) # Default to 0 if missing
+
     except (ValueError, TypeError):
         return "Error in form data", 400
 
@@ -44,7 +56,6 @@ def result():
     if total_score <= 6:
         category = "Good Mental Health"
         color_class = "green"
-        # Custom encouraging message for low score
         message = f"Congratulations {name}! You're going on the right track and keep it up."
     elif 7 <= total_score <= 12:
         category = "Moderate Risk"
@@ -56,13 +67,66 @@ def result():
         message = f"Hello {name}, based on your answers, here is your stress profile."
 
     # Identify needed tips
-    tips = [] # List of dicts
+    tips = [] 
 
-    # Smoker Check: Q5 (0=No, 1=Quit, 2=Yes)
-    # Shown regardless of score if user is a smoker
+    # --- Physical Activity Check (Q4) ---
+    # Q4: Yes=0, No=2.
+    if q4 == 2:
+        tips.append({
+            "title": "Yoga & Physical Activity Tips",
+            "icon": "🧘", 
+            "tip_list": [
+                "Do 10–15 minutes of slow stretching with deep breathing daily.",
+                "Practice 8–12 rounds of Surya Namaskar every morning.",
+                "Walk briskly for 20–30 minutes at least 5 days a week.",
+                "Try relaxation yoga before bedtime for better sleep.",
+                "Join group yoga or outdoor exercise for emotional support."
+            ]
+        })
+
+    # --- Diet Plan Check (Q7) ---
+    if q7_str == 'underweight':
+        tips.append({
+            "title": "Diet Plan: Underweight – Improve Nutrition",
+            "icon": "🍎",
+            "tip_list": [
+                "Eat 5–6 meals per day.",
+                "Add nuts, milk, oils for healthy calories.",
+                "Increase protein intake.",
+                "Do strength-building exercise.",
+                "Avoid junk-food weight gain."
+            ]
+        })
+    elif q7_str == 'overweight':
+        tips.append({
+            "title": "Diet Plan: Overweight – Control Weight",
+            "icon": "⚖️",
+            "tip_list": [
+                "Reduce portion size.",
+                "Choose whole foods over refined carbs.",
+                "Increase fiber intake.",
+                "Avoid sugary drinks & late eating.",
+                "Walk 30–40 minutes daily."
+            ]
+        })
+    elif q7_str == 'obese':
+        tips.append({
+            "title": "Diet Plan: Obese – Improve Health",
+            "icon": "🥗",
+            "tip_list": [
+                "Eat at fixed meal times.",
+                "Fill half the plate with vegetables.",
+                "Avoid ultra-processed foods.",
+                "Drink plenty of water.",
+                "Combine diet with daily exercise."
+            ]
+        })
+
+    # --- Smoker Check (Q5) ---
     if q5 == 2:
         tips.append({
             "title": "Tips to Quit Smoking",
+            "icon": "🚭",
             "tip_list": [
                 "Reduce your daily cigarette count slowly instead of stopping suddenly.",
                 "Delay your first cigarette each morning.",
@@ -71,26 +135,26 @@ def result():
             ]
         })
 
-    # Alcohol Check: Q6 (0=Never, 1=1-3, 2=4-7, 2=>7)
-    # Shown regardless of score if consumption is high (>= 2)
+    # --- Alcohol Check (Q6) ---
     if q6 >= 2:
         tips.append({
             "title": "Tips for Managing Alcohol Consumption",
+            "icon": "🍷",
             "tip_list": [
                 "Set a realistic drinking limit & track your drinks in a diary.",
                 "Alternate each alcoholic drink with water or a non-alcoholic beverage.",
                 "Include at least 2–3 alcohol-free days per week (or try a “dry month”).",
-                "Consider structured programs (self-control training, therapy, peer support).",
-                "Improve sleep, stay active, seek emotional support, and manage stress through healthy habits."
+                "Consider structured programs.",
+                "Improve sleep, stay active, seek emotional support, and manage stress."
             ]
         })
 
-    # Sleep Tips: 
-    # Logic: "no need to give any other tips unless it is based on drinking or smoking" IF score < 6.
-    # So we only include Sleep tips if score > 6.
+    # --- Sleep Tips ---
+    # Only if score > 6
     if total_score > 6:
         tips.append({
             "title": "Tips to Improve Sleep Schedule",
+            "icon": "😴",
             "tip_list": [
                 "Stick to a consistent sleep schedule, even on weekends.",
                 "Create a relaxing bedtime routine to wind down.",
@@ -108,14 +172,5 @@ def result():
                            tips=tips,
                            message=message)
 
-from flask import Flask, render_template
-
-app = Flask(__name__)
-
-@app.route("/")
-def home():
-    return render_template("index.html")
-
-if __name__ == "__main__":
-    app.run()
-
+if __name__ == '__main__':
+    app.run(debug=True)

@@ -1,36 +1,43 @@
 {% extends 'base.html' %}
 
-{% block body_class %}result-page {{ color_class }}{% endblock %}
+{% block body_class %}result-{{ color_class }}{% endblock %}
 
 {% block content %}
 <div class="card" style="text-align: center;">
     <h1>Assessment Result</h1>
 
-    <div style="margin-bottom: 2rem;">
-        <h2 style="font-size: 3rem; margin: 10px 0;">{{ score }}</h2>
-        <h3 style="text-transform: uppercase; letter-spacing: 2px;">{{ category }}</h3>
-        <p>{{ message }}</p>
+    <div class="score-circle">
+        {{ score }}
     </div>
+
+    <div class="result-category">
+        {{ category }}
+    </div>
+
+    <p style="font-size: 1.2rem; margin-bottom: 30px;">
+        {{ message }}
+    </p>
 
     {% if tips %}
     <div class="tips-section">
-        <h2>Personalized Tips</h2>
-        {% for tip_group in tips %}
-        <div class="tip-card">
-            <h3>{{ tip_group.title }}</h3>
-            <ul>
-                {% for item in tip_group.tip_list %}
-                <li>{{ item }}</li>
-                {% endfor %}
-            </ul>
+        <h2 style="margin-bottom: 25px;">Your Personalized Plan</h2>
+        <div class="tips-grid">
+            {% for tip_group in tips %}
+            <div class="tip-card">
+                <h3><span class="tip-icon">{{ tip_group.icon }}</span> {{ tip_group.title }}</h3>
+                <ul>
+                    {% for item in tip_group.tip_list %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
         </div>
-        {% endfor %}
     </div>
     {% endif %}
 
-    <div style="margin-top: 30px;">
-        <a href="/" class="btn btn-primary"
-            style="text-decoration: none; display: inline-block; width: auto; padding: 15px 30px;">Take Quiz Again</a>
+    <div style="margin-top: 40px;">
+        <a href="/" class="btn" style="max-width: 300px; margin: 0 auto;">Take Quiz Again</a>
     </div>
 </div>
 {% endblock %}
